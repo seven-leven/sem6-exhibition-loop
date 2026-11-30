@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semester VI · the class</title>
+<!-- The Semester VI exhibition loop for the TV (TCL 65V6C, 3840 x 2160). Built by p3 concept/tools/build_tv_loop.py
+     (data.js, img/, map/). Open in Chrome or Edge, press F for full screen.
+     Keys: Space pause · → next · ← back · F full screen · R reshuffle. -->
+<style>
+@font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-Regular.ttf"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; src: url("fonts/InstrumentSerif-Italic.ttf"); }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-VariableFont_opsz_wght.ttf"); font-weight: 100 900; }
+:root { --ink: #1d1d1b; --muted: #6b6760; --paper: #f4efe6; --rule: #ddd6ca; --col: #b8474b; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #fff; color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+body.idle { cursor: none; }
+.slide { position: absolute; inset: 0; display: grid; grid-template-columns: 62.5vw 1fr; opacity: 0; transition: opacity 1.4s ease; }
+.slide.on { opacity: 1; }
+.pic { position: relative; background: #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.pic img { width: 100%; height: 100%; object-fit: contain; transform: scale(1); transition: transform linear; }
+.side { background: var(--paper); display: flex; flex-direction: column; padding: 4.2vh 2.6vw 6vh; min-height: 0; }
+.group { display: flex; align-items: center; gap: .7vw; font-size: 1.05vw; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.group i { width: .9vw; height: .9vw; border-radius: 50%; background: var(--col); display: inline-block; }
+.title { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; line-height: 1.0; margin-top: 2.4vh; color: var(--ink); }
+.title:empty { display: none; }
+.name { margin-top: 1.6vh; font-size: 1.55vw; font-weight: 600; color: var(--col); }
+.body { flex: 1; min-height: 0; margin-top: 3vh; overflow: hidden; }
+.body p { line-height: 1.48; margin-bottom: .9em; color: #2f2d2a; }
+.key { display: grid; grid-template-columns: auto 1fr; gap: 1.2vw; align-items: end; margin-top: 2.2vh; }
+.key svg { height: 29vh; width: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: .5vw; }
+.key .cap { font-size: .9vw; line-height: 1.5; color: var(--muted); }
+.key .cap b { display: block; color: var(--ink); font-weight: 600; font-size: 1.05vw; margin-bottom: .4vh; }
+.key .cap .yah { color: #c0392b; font-weight: 600; }
+.stats { display: flex; gap: 2.2vw; margin-top: 2.6vh; }
+.stats div { display: flex; flex-direction: column; }
+.stats b { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 3.2vw; line-height: 1; color: var(--col); }
+.stats span { font-size: .8vw; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: .5vh; }
+@keyframes pulse { 0%,100% { r: 230; opacity: .35 } 50% { r: 520; opacity: 0 } }
+.pulse { animation: pulse 2.2s ease-in-out infinite; }
+.bar { position: fixed; left: 0; bottom: 0; height: .5vh; width: 0; background: var(--col); z-index: 5; }
+.count { position: fixed; right: 1.4vw; bottom: 1.4vh; font-size: .8vw; color: var(--muted); z-index: 5; letter-spacing: .1em; }
+.paused .count::after { content: "  · PAUSED"; color: var(--col); }
+.head { position: fixed; left: calc(62.5vw + 2.6vw); bottom: 1.4vh; font-size: .8vw; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; z-index: 5; }
+</style>
+</head>
+<body>
+<div class="head">Semester VI · Architectural Design · Greater Malé</div>
+<div class="bar" id="bar"></div>
+<div class="count" id="count"></div>
+<script src="data.js"></script>
+<script>
+const PEOPLE = window.PEOPLE, GROUPS = window.GROUPS;
+// the hall, mm from the inside faces of the walls (top = the Door 3 end), from sem6_names_on_hall_plan.png
+// and the student's sketch of 30 Nov (masterplan tables turned, books in purple, the TV beside Hana's table)
+const HW = 15240, HH = 15240;   // the Sem 6 half of the hall (PE hall plan V1.2: 15,240 x 30,480)
+const COLS = { male: "#b8474b", hulhumale: "#3d5aa8", villimale: "#3f8a4e" };
+const ROWS = [700, 3100, 5500, 7900, 10300];
+const SEATS = [];   // [name, group, no, x, y, w, h]
+const col = (x, grp, names, nos) => names.forEach((n, i) => SEATS.push([n, grp, nos[i], x, ROWS[i], 700, 2400]));
+col(0, "male", ["Jafna Ibrahim", "Amatullaah Binth Ibrahim", "Mohamed Thoif", "Imraan Mohamed", "Hana Ahmed"], [2, 4, 6, 8, 9]);
+col(4135, "male", ["Ali Moosa Fulhu", "Gaahis Yaugoob", "Mijdhaf Abdul Majeed", "Fathimath Luha Nihaz"], [1, 3, 5, 7]);
+col(4835, "hulhumale", ["Aminath Izuwa", "Zeek Abdulla Zubair", "Mohamed Eaman Rasheed", "Aishath Leesha Abdulla"], [1, 3, 5, 7]);
+col(9215, "hulhumale", ["Ali Thaail", "Sadha Anwar", "Aasir Abdul Samad", "Mariyam Niashath"], [2, 4, 6, 8]);
+col(9915, "villimale", ["Aishath Shifna", "Raaya Rameez", "Leena Mohamed", "Fathimath Hishma Mohamed"], [1, 3, 5, 7]);
+col(14540, "villimale", ["Mariyam Shaima Hussain", "Dhiva Abdul Muhaimin", "Hawwa Jaushan Naseer", "Malak Abdulla Jameel"], [2, 4, 6, 8]);
+SEATS.push(["Naahil Ibrahim", "male", 10, 1155, 0, 2400, 700], ["Umair Ahmed", "hulhumale", 9, 6200, 0, 2400, 700]);
+const TABLES = [ // masterplan tables: centre x, y, w, h, turn (deg), group, label
+  [2620, 7080, 1400, 2400, 0, "male", "MALÉ MASTERPLAN"], [7450, 6780, 1350, 2400, 0, "hulhumale", "HML MASTERPLAN"],
+  [12370, 6700, 1350, 2400, 0, "villimale", "VML MASTERPLAN"]];   // 30 Nov (student): square to the walls, not turned
+const BOOKT = [6020, 11070, 2690, 670], TV = [0, 12750, 300, 1900], YOU = [800, 13700];   // 'TV for Sem 6' on the left wall, below Hana's table
+const seatOf = (p) => SEATS.find((s) => s[0] === p.name);
+const seatNo = (p) => { const s = seatOf(p); return s ? s[2] : "–"; };
+function hall(p) {
+  const me = seatOf(p);
+  let g = `<svg viewBox="-300 -300 ${HW + 600} ${HH + 600}" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">`;
+  g += `<rect x="0" y="0" width="${HW}" height="${HH}" fill="#fff"/>
+    <path d="M0 ${HH} V0 H${HW} V${HH}" fill="none" stroke="#1d1d1b" stroke-width="80"/>
+    <line x1="0" y1="${HH}" x2="${HW}" y2="${HH}" stroke="#9a948a" stroke-width="40" stroke-dasharray="260 180"/>
+    <rect x="1535" y="12900" width="13460" height="${HH - 12900}" fill="none" stroke="#c9c3b8" stroke-width="30" stroke-dasharray="200 140"/>
+    <text x="${HW / 2 + 700}" y="${HH - 700}" font-size="300" fill="#9a948a" text-anchor="middle">OPEN AREA FOR DEBRIEFING · THE REST OF THE HALL CONTINUES ↓</text>
+    <rect x="${TV[0]}" y="${TV[1]}" width="${TV[2]}" height="${TV[3]}" fill="#1d1d1b"/>`;
+  g += `<text x="200" y="-90" font-size="300" fill="#6b6760">DOOR 3</text>`;
+  SEATS.forEach(([n, grp, no, x, y, w, h]) => {
+    const on = me && n === me[0];
+    g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on ? COLS[grp] : COLS[grp] + "22"}" stroke="${COLS[grp]}" stroke-width="${on ? 60 : 25}"/>`;
+    if (on) {
+      const cx = x + w / 2, cy = y + h / 2;
+      g += `<text x="${cx}" y="${cy}" font-size="420" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central" ${h > w ? `transform="rotate(-90 ${cx} ${cy})"` : ""}>${no}</text>`;
+    }
+  });
+  TABLES.forEach(([cx, cy, w, h, r, grp, lab]) => {
+    g += `<g transform="rotate(${r} ${cx} ${cy})"><rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" fill="${COLS[grp]}33" stroke="${COLS[grp]}" stroke-width="40"/>
+      <text x="${cx}" y="${cy}" font-size="250" font-weight="600" fill="${COLS[grp]}" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 ${cx} ${cy})">${lab}</text></g>`;
+  });
+  const bw = BOOKT[2] / 3;                                   // 30 Nov: the books table in three, one book each
+  for (let k = 0; k < 3; k++) {
+    const on = p.book === k + 1, x = BOOKT[0] + k * bw;
+    g += `<rect x="${x}" y="${BOOKT[1]}" width="${bw}" height="${BOOKT[3]}" fill="${on ? "#8e44ad" : "#8e44ad22"}" stroke="#8e44ad" stroke-width="${on ? 60 : 30}"/>
+      <text x="${x + bw / 2}" y="${BOOKT[1] + BOOKT[3] / 2}" font-size="300" font-weight="700" fill="${on ? "#fff" : "#8e44ad"}" text-anchor="middle" dominant-baseline="central">${k + 1}</text>`;
+  }
+  g += `<circle class="pulse" cx="${YOU[0]}" cy="${YOU[1]}" r="230" fill="#c0392b"/><circle cx="${YOU[0]}" cy="${YOU[1]}" r="230" fill="#c0392b" stroke="#fff" stroke-width="60"/>
+    <text x="${YOU[0] + 380}" y="${YOU[1]}" font-size="380" font-weight="700" fill="#c0392b" dominant-baseline="central">YOU ARE HERE</text>`;
+  return g + `</svg>`;
+}
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// reading time: about 3.5 words a second for a passer-by, between 25 and 55 s
+const dur = (p) => Math.min(55, Math.max(25, 10 + p.words / 3.5)) * 1000;
+
+let order = [], pos = -1, timer = null, paused = false, startAt = 0, left = 0, cur = null;
+const BOOKCOL = "#8e44ad";
+const BOOKDATA = (window.BOOKS || []).map((b) => Object.assign({ name: b.sub }, b));
+function newOrder(avoid) {
+  order = shuffle(PEOPLE);
+  if (avoid && order.length > 1 && order[0] === avoid) order.push(order.shift());   // never the same person twice in a row
+  // the three books spread evenly through the round, in their own order (1, 2, 3)
+  const n = order.length;
+  BOOKDATA.slice().reverse().forEach((b, i) => { const k = BOOKDATA.length - i; order.splice(Math.round(k * n / (BOOKDATA.length + 1)), 0, b); });
+}
+function build(p) {
+  if (p.book) return buildBook(p);
+  const g = GROUPS[p.group];
+  const el = document.createElement("section");
+  el.className = "slide";
+  el.style.setProperty("--col", g.col);
+  el.innerHTML = `
+    <div class="pic"><img src="${p.img}" alt=""></div>
+    <div class="side">
+      <div class="group"><i></i>${g.plan} · ${g.island}</div>
+      <h1 class="title"></h1>
+      <div class="name"></div>
+      <div class="body"></div>
+      <div class="key">${hall(p)}
+        <div class="cap"><b>Find this work in the hall</b>Station ${seatNo(p)}, ${g.island} row.<br><span class="yah">●</span> You are here, at the screen.</div></div>
+    </div>`;
+  el.querySelector(".title").textContent = p.title;
+  el.querySelector(".name").textContent = p.name;
+  const body = el.querySelector(".body");
+  p.text.forEach((t) => { const q = document.createElement("p"); q.textContent = t; body.appendChild(q); });
+  return el;
+}
+function buildBook(p) {
+  const el = document.createElement("section");
+  el.className = "slide";
+  el.style.setProperty("--col", BOOKCOL);
+  el.innerHTML = `
+    <div class="pic"><img src="${p.img}" alt=""></div>
+    <div class="side">
+      <div class="group"><i></i>The batch's books · ${p.book} / 3</div>
+      <h1 class="title"></h1>
+      <div class="name"></div>
+      <div class="stats">${p.stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+      <div class="body"></div>
+      <div class="key">${hall(p)}
+        <div class="cap"><b>Open the book on the table</b>Book ${p.book} of 3, on the books table.<br><span class="yah">●</span> You are here, at the screen.</div></div>
+    </div>`;
+  el.querySelector(".title").textContent = p.title;
+  el.querySelector(".name").textContent = p.sub;
+  const body = el.querySelector(".body");
+  p.text.forEach((t) => { const q = document.createElement("p"); q.textContent = t; body.appendChild(q); });
+  return el;
+}
+function fit(el) {
+  // the title: as big as fits on two lines; the narrative: as big as fits its box
+  const t = el.querySelector(".title"), side = el.querySelector(".side"), body = el.querySelector(".body");
+  let fs = 5.0;
+  t.style.fontSize = fs + "vw";
+  while (fs > 2.4 && t.scrollHeight > t.clientWidth * 0.0 + window.innerWidth * fs / 100 * 2.15) { fs -= 0.2; t.style.fontSize = fs + "vw"; }
+  let b = 1.3;
+  body.style.fontSize = b + "vw";
+  while (b > 0.8 && body.scrollHeight > body.clientHeight + 2) { b -= 0.04; body.style.fontSize = b + "vw"; }
+  if (body.scrollHeight > body.clientHeight + 2) {          // long narrative: a smaller hall map first
+    el.querySelector(".key svg").style.height = "20vh";
+    while (b > 0.62 && body.scrollHeight > body.clientHeight + 2) { b -= 0.03; body.style.fontSize = b + "vw"; }
+  }
+  const over = body.scrollHeight - body.clientHeight;
+  if (over > 2) {                                            // still too long: roll it up slowly while the slide shows
+    const inner = document.createElement("div");
+    while (body.firstChild) inner.appendChild(body.firstChild);
+    body.appendChild(inner);
+    el.dataset.roll = over;
+  }
+}
+function roll(el, ms) {
+  const over = +el.dataset.roll; if (!over) return;
+  const inner = el.querySelector(".body > div");
+  inner.animate([{ transform: "translateY(0)" }, { transform: "translateY(0)", offset: 0.25 }, { transform: `translateY(${-over - 8}px)`, offset: 0.9 }, { transform: `translateY(${-over - 8}px)` }],
+    { duration: ms, easing: "linear", fill: "forwards" });
+}
+function show(step) {
+  if (!order.length || pos + step >= order.length) { newOrder(cur); pos = step > 0 ? 0 : order.length - 1; }
+  else if (pos + step < 0) pos = order.length - 1; else pos += step;
+  const p = order[pos], el = build(p);
+  document.body.appendChild(el);
+  const go = () => {
+    fit(el);
+    requestAnimationFrame(() => {
+      el.classList.add("on");
+      const im = el.querySelector(".pic img");
+      im.style.transitionDuration = dur(p) / 1000 + 6 + "s";
+      requestAnimationFrame(() => { im.style.transform = "scale(1.035)"; });
+      roll(el, dur(p));
+    });
+    document.querySelectorAll(".slide").forEach((s) => { if (s !== el) { s.classList.remove("on"); setTimeout(() => s.remove(), 1600); } });
+    document.getElementById("bar").style.background = p.book ? BOOKCOL : GROUPS[p.group].col;
+    document.getElementById("count").textContent = `${String(pos + 1).padStart(2, "0")} / ${String(order.length).padStart(2, "0")}`;
+    cur = p; left = dur(p); arm();
+  };
+  const img = el.querySelector(".pic img");
+  if (img.complete) go(); else { img.onload = go; img.onerror = go; }
+  if (order[pos + 1]) { const pre = new Image(); pre.src = order[pos + 1].img; }   // load the next one early
+}
+function arm() {
+  clearTimeout(timer);
+  startAt = performance.now();
+  if (!paused) timer = setTimeout(() => show(1), left);
+}
+function tick() {
+  if (cur) {
+    const used = paused ? dur(cur) - left : dur(cur) - left + (performance.now() - startAt);
+    document.getElementById("bar").style.width = Math.min(100, used / dur(cur) * 100) + "vw";
+  }
+  requestAnimationFrame(tick);
+}
+document.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  if (k === " ") { e.preventDefault(); if (paused) { paused = false; document.body.classList.remove("paused"); arm(); } else { paused = true; left -= performance.now() - startAt; clearTimeout(timer); document.body.classList.add("paused"); } }
+  else if (k === "arrowright") show(1);
+  else if (k === "arrowleft") show(-1);
+  else if (k === "f") { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); }
+  else if (k === "r") { newOrder(cur); pos = -1; show(1); }
+});
+let idle;
+document.addEventListener("mousemove", () => { document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 2500); });
+window.addEventListener("resize", () => { const s = document.querySelector(".slide.on"); if (s) fit(s); });
+// ?still=people-3 or ?still=book-2: one slide, finished, no motion: for rendering the USB video (tools/build_tv_video.py)
+const STILL = new URLSearchParams(location.search).get("still");
+if (STILL) {
+  document.fonts.ready.then(() => {
+    const [kind, n] = STILL.split("-"), p = kind === "book" ? BOOKDATA[+n - 1] : PEOPLE[+n];
+    const el = build(p); el.style.transition = "none"; el.classList.add("on");
+    el.querySelectorAll(".pulse").forEach((c) => c.remove());
+    document.body.appendChild(el);
+    const go = () => { fit(el); document.getElementById("bar").style.display = "none"; document.getElementById("count").style.display = "none"; document.title = "READY"; };
+    const im = el.querySelector(".pic img"); if (im.complete) go(); else { im.onload = go; im.onerror = go; }
+  });
+} else document.fonts.ready.then(() => { show(1); tick(); });
+</script>
+</body>
+</html>

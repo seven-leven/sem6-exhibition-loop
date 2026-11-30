@@ -1,0 +1,6 @@
+# raw class submissions (large; the originals are on Drive)
+_source_zip/
+# the rendered USB video and its parts (re-made by tools/build_tv_video.py)
+video/
+_contact.jpg
+_tmp_*
