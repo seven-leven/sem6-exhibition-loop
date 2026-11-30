@@ -36,6 +36,6 @@ The hall plan (station positions, the masterplan tables (square to the walls), t
 
 ## This repo
 
-A private repo: it holds classmates' names, narratives and images.
+**Public since 30 Nov (student)**, served at https://seven-leven.github.io/sem6-exhibition-loop/ (GitHub Pages, branch main). It holds classmates' names, narratives and images, so both pages carry a noindex tag and nothing links to them. To take it down: Settings → Pages → Unpublish, or set the repo back to private.
 - The scripts in `tools/` are copies. The working copies live in `p3 concept/tools/` and read the raw submissions from `_source_zip/`, which is not committed: the originals are the class Drive.
 - `video/` (the USB MP4) is not committed either: re-make it with `python -I tools/build_tv_video.py`.
